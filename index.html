@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vestibulando ETEC - Guia de Testes & IA</title>
+  
+  <!-- Ícone e PWA -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Vestibulando ETEC">
+
+  <!-- Tailwind CSS & Ícones Lucide via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js & Confetti para Gamificação -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Estilos Customizados -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ========================================== -->
+  <!-- BARRA DE CABEÇALHO SUPERIOR                -->
+  <!-- ========================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo e Título -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-indigo-100">
+            ETEC
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Vestibulando ETEC</h1>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-100">
+                Gemini Notebook Style
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">Olá, <strong id="user-greeting" class="text-indigo-600 font-semibold">Lorena</strong>! Rumo à aprovação 🚀</p>
+          </div>
+        </div>
+
+        <!-- Indicador de Ofensiva (Streak) e Atalhos -->
+        <div class="flex items-center gap-3">
+          <div class="streak-badge flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">
+            <span>🔥</span>
+            <span id="header-streak-count">1</span>
+            <span class="hidden sm:inline font-medium text-amber-700">dias seguidos</span>
+          </div>
+
+          <button onclick="switchTab('settings')" title="Configurações" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Abas de Navegação -->
+      <nav class="flex space-x-1 sm:space-x-8 overflow-x-auto scrollbar-none border-t border-slate-100 pt-1 -mb-px">
+        <button data-tab="quiz" class="nav-tab-btn active-tab flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 whitespace-nowrap">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i> Praticar
+        </button>
+        <button data-tab="generator" class="nav-tab-btn flex items-center gap-2 py-3 px-3 text-sm font-semibold text-slate-600 hover:text-indigo-600 border-b-2 border-transparent whitespace-nowrap">
+          <i data-lucide="sparkles" class="w-4 h-4 text-violet-500"></i> Gerador IA
+        </button>
+        <button data-tab="notebook" class="nav-tab-btn flex items-center gap-2 py-3 px-3 text-sm font-semibold text-slate-600 hover:text-indigo-600 border-b-2 border-transparent whitespace-nowrap">
+          <i data-lucide="bookmark-x" class="w-4 h-4 text-rose-500"></i> Caderno de Erros
+        </button>
+        <button data-tab="analytics" class="nav-tab-btn flex items-center gap-2 py-3 px-3 text-sm font-semibold text-slate-600 hover:text-indigo-600 border-b-2 border-transparent whitespace-nowrap">
+          <i data-lucide="line-chart" class="w-4 h-4 text-emerald-500"></i> Evolução
+        </button>
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- CONTEÚDO PRINCIPAL (ABAS)                  -->
+  <!-- ========================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- ---------------------------------------- -->
+    <!-- ABA 1: PRATICAR & TESTE (NotebookLM)     -->
+    <!-- ---------------------------------------- -->
+    <section id="tab-quiz" class="tab-content space-y-6">
+      
+      <!-- Barra Superior de Controle do Teste -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- Filtros Rápidos -->
+        <div class="flex items-center gap-3">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Área:</label>
+          <select id="quiz-filter-subject" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <option value="all">Todas as Disciplinas</option>
+            <option value="portugues">Língua Portuguesa</option>
+            <option value="matematica">Matemática</option>
+            <option value="natureza">Ciências da Natureza</option>
+            <option value="humanas">Ciências Humanas</option>
+          </select>
+        </div>
+
+        <!-- Botões de Modo & Cronômetro -->
+        <div class="flex items-center gap-2">
+          <button id="btn-start-study-mode" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors flex items-center gap-1.5">
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Modo Estudo
+          </button>
+          <button id="btn-start-full-exam" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5">
+            <i data-lucide="timer" class="w-3.5 h-3.5"></i> Simulado Cronometrado
+          </button>
+
+          <!-- Cronômetro Digital (Oculto no modo estudo) -->
+          <div id="quiz-timer-container" class="hidden items-center gap-1 bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl font-mono text-xs font-bold">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span id="quiz-timer-display">00:00</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Card Principal da Questão -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        
+        <!-- Cabeçalho da Questão: Progresso e Tags -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span id="quiz-progress-text">Questão 1 de 6</span>
+            <span id="quiz-topic-text" class="text-slate-500 font-medium">Tópico</span>
+          </div>
+
+          <!-- Barra de Progresso Suave -->
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 16%;"></div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <span id="quiz-subject-tag" class="px-3 py-1 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+              Língua Portuguesa
+            </span>
+          </div>
+        </div>
+
+        <!-- Texto Base / Contexto (Padrão ETEC) -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 text-sm md:text-base text-slate-700 leading-relaxed font-normal whitespace-pre-line">
+          <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Texto de Apoio
+          </div>
+          <p id="quiz-context-text"></p>
+        </div>
+
+        <!-- Enunciado da Pergunta -->
+        <div class="pt-2">
+          <h2 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h2>
+        </div>
+
+        <!-- Lista de Alternativas (A, B, C, D, E) -->
+        <div id="quiz-options-container" class="space-y-3 pt-2">
+          <!-- Injetado dinamicamente via JS -->
+        </div>
+
+        <!-- ========================================== -->
+        <!-- CARD DIDÁTICO NOTEBOOKLM (Gabarito & Dica) -->
+        <!-- ========================================== -->
+        <div id="quiz-notebook-explanation" class="hidden bg-gradient-to-br from-indigo-50/70 to-purple-50/50 border border-indigo-100 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-2 text-indigo-900 font-bold text-sm">
+            <div class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </div>
+            <span>Guia de Estudos & Explicação Didática</span>
+          </div>
+
+          <!-- Por que esta resposta está certa -->
+          <div class="text-sm text-slate-800 space-y-1">
+            <strong class="text-emerald-700 block font-semibold text-xs uppercase tracking-wider">🎯 Resposta Correta:</strong>
+            <p id="explanation-correct-text" class="leading-relaxed"></p>
+          </div>
+
+          <!-- Análise dos Distratores (Por que as outras erraram) -->
+          <div class="space-y-2 pt-2 border-t border-indigo-100/80">
+            <strong class="text-slate-600 block font-semibold text-xs uppercase tracking-wider">🔍 Análise das Outras Alternativas:</strong>
+            <div id="explanation-distractors-box" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Dica de Ouro da ETEC -->
+          <div class="bg-amber-100/70 border border-amber-200/90 rounded-xl p-3 text-xs md:text-sm text-amber-900 flex items-start gap-2.5">
+            <span class="text-base">💡</span>
+            <div>
+              <strong class="font-bold">Dica de Ouro para a ETEC:</strong>
+              <span id="explanation-tip-box" class="ml-1 font-medium"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra Inferior de Navegação entre Questões -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          <button id="quiz-prev-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Anterior
+          </button>
+
+          <!-- Matriz de Bolinhas para pular direto -->
+          <div id="quiz-nav-matrix" class="hidden sm:flex items-center gap-1.5"></div>
+
+          <button id="quiz-next-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-1.5 shadow-md shadow-indigo-100 transition-colors">
+            Próxima <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- ABA 2: GERADOR COM IA (GEMINI)           -->
+    <!-- ---------------------------------------- -->
+    <section id="tab-generator" class="tab-content hidden space-y-6">
+      
+      <!-- Banner de Introdução -->
+      <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-indigo-700 text-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-indigo-100 relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-2">
+          <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-white">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i> Inspirado no Gemini Notebook
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Gerador Inteligente de Questões</h2>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+            Crie questões inéditas focadas exatamente nos conteúdos que você quer treinar, ou cole resumos das suas anotações de aula para o Gemini criar um teste personalizado!
+          </p>
+        </div>
+      </div>
+
+      <!-- Formulário de Configuração do Teste -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          
+          <!-- Seleção da Disciplina -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Disciplina Principal</label>
+            <select id="gen-subject-select" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="multidisciplinar">Geral Multidisciplinar (Equilibrada)</option>
+              <option value="matematica">Matemática (Geometria, Porcentagem, Razão)</option>
+              <option value="portugues">Língua Portuguesa (Interpretação e Gramática)</option>
+              <option value="natureza">Ciências da Natureza (Física, Química e Biologia)</option>
+              <option value="humanas">Ciências Humanas (História e Geografia)</option>
+            </select>
+          </div>
+
+          <!-- Tópico Específico -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Assunto / Conteúdo Específico (Opcional)</label>
+            <input type="text" id="gen-topic-input" placeholder="Ex: Porcentagem, Era Vargas, Ecologia..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none placeholder:text-slate-400">
+          </div>
+
+          <!-- Nível de Dificuldade -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Nível de Dificuldade</label>
+            <select id="gen-difficulty-select" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="media" selected>Médio (Padrão Oficial ETEC)</option>
+              <option value="facil">Fácil (Para aquecer e fixar conceitos básicos)</option>
+              <option value="dificil">Desafiador (Para garantir os primeiros lugares)</option>
+            </select>
+          </div>
+
+          <!-- Quantidade de Questões -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Quantidade de Questões</label>
+            <select id="gen-count-select" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="3">3 questões (Teste rápido)</option>
+              <option value="5" selected>5 questões (Recomendado)</option>
+              <option value="10">10 questões (Simulado completo)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Função Estilo NotebookLM: Colar texto de estudo/resumo -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+              Caderno de Anotações / Resumo de Aula (Função Gemini Notebook)
+            </label>
+            <span class="text-xs text-slate-400">Opcional</span>
+          </div>
+          <p class="text-xs text-slate-500">Cole aqui um texto do seu livro, anotação ou resumo para o Gemini gerar questões baseadas exatamente nele:</p>
+          <textarea id="gen-notes-input" rows="4" placeholder="Cole aqui seu texto de estudo..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-2xl p-4 focus:ring-2 focus:ring-indigo-500 focus:outline-none placeholder:text-slate-400"></textarea>
+        </div>
+
+        <!-- Botão de Ação -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-xs text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+            As questões geradas ficam salvas automaticamente no seu banco de estudos.
+          </div>
+
+          <button id="btn-run-generate" class="w-full sm:w-auto px-6 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-100 flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i> Gerar Questões com IA
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- ABA 3: CADERNO DE ERROS (REVISÃO)        -->
+    <!-- ---------------------------------------- -->
+    <section id="tab-notebook" class="tab-content hidden space-y-6">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <span>📕</span> Caderno de Erros
+          </h2>
+          <p class="text-sm text-slate-500">
+            A forma mais eficaz de ser aprovada: refaça as questões que você errou até dominá-las!
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="error-count-badge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+            0 pendentes
+          </span>
+          <select id="error-subject-filter" class="bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2">
+            <option value="all">Todas as Áreas</option>
+            <option value="portugues">Português</option>
+            <option value="matematica">Matemática</option>
+            <option value="natureza">Ciências da Natureza</option>
+            <option value="humanas">Ciências Humanas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Lista de Questões no Caderno de Erros -->
+      <div id="error-notebook-list" class="space-y-4">
+        <!-- Injetado dinamicamente via JS -->
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- ABA 4: DESEMPENHO E EVOLUÇÃO             -->
+    <!-- ---------------------------------------- -->
+    <section id="tab-analytics" class="tab-content hidden space-y-6">
+      
+      <!-- Cabeçalho & Botão de Compartilhar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <span>📊</span> Desempenho & Evolução
+          </h2>
+          <p class="text-sm text-slate-500">Acompanhe seu crescimento contínuo rumo à aprovação na ETEC.</p>
+        </div>
+
+        <button id="btn-share-whatsapp" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-emerald-100 transition-colors">
+          <i data-lucide="share-2" class="w-4 h-4"></i> Compartilhar no WhatsApp
+        </button>
+      </div>
+
+      <!-- 4 Indicadores Chave (Cards de KPI) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider">Questões Feitas</span>
+            <i data-lucide="check-square" class="w-4 h-4 text-indigo-500"></i>
+          </div>
+          <div id="stat-total-answered" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+          <span class="text-xs text-slate-400 mt-1 block">no total</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider">Taxa de Acertos</span>
+            <i data-lucide="percent" class="w-4 h-4 text-emerald-500"></i>
+          </div>
+          <div id="stat-accuracy-rate" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0%</div>
+          <span class="text-xs text-slate-400 mt-1 block">aproveitamento</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider">Simulados</span>
+            <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div id="stat-total-tests" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+          <span class="text-xs text-slate-400 mt-1 block">concluídos</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider">Ofensiva</span>
+            <span class="text-base">🔥</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span id="stat-streak-days" class="text-2xl sm:text-3xl font-extrabold text-amber-600">1</span>
+            <span class="text-xs font-bold text-amber-700">dias</span>
+          </div>
+          <span class="text-xs text-slate-400 mt-1 block">estudando firme</span>
+        </div>
+
+      </div>
+
+      <!-- Gráfico de Evolução de Notas -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Curva de Evolução dos Simulados</h3>
+            <p class="text-xs text-slate-400">Aproveitamento nas últimas provas realizadas</p>
+          </div>
+          <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Histórico</span>
+        </div>
+        
+        <div class="h-64 w-full">
+          <canvas id="evolution-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Desempenho por Matéria -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <h3 class="text-base font-bold text-slate-900">Domínio por Área de Conhecimento</h3>
+
+        <div class="space-y-4">
+          
+          <!-- Português -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Língua Portuguesa
+              </span>
+              <div class="flex items-center gap-2">
+                <span id="sub-count-portugues" class="text-slate-400 font-normal">0/0</span>
+                <span id="sub-pct-portugues" class="text-blue-600">0%</span>
+              </div>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="sub-bar-portugues" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Matemática -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Matemática
+              </span>
+              <div class="flex items-center gap-2">
+                <span id="sub-count-matematica" class="text-slate-400 font-normal">0/0</span>
+                <span id="sub-pct-matematica" class="text-amber-600">0%</span>
+              </div>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="sub-bar-matematica" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Ciências da Natureza -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Ciências da Natureza
+              </span>
+              <div class="flex items-center gap-2">
+                <span id="sub-count-natureza" class="text-slate-400 font-normal">0/0</span>
+                <span id="sub-pct-natureza" class="text-emerald-600">0%</span>
+              </div>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="sub-bar-natureza" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Ciências Humanas -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Ciências Humanas
+              </span>
+              <div class="flex items-center gap-2">
+                <span id="sub-count-humanas" class="text-slate-400 font-normal">0/0</span>
+                <span id="sub-pct-humanas" class="text-purple-600">0%</span>
+              </div>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="sub-bar-humanas" class="h-full bg-purple-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Mural de Medalhas & Conquistas -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Mural de Conquistas & Medalhas</h3>
+        <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <!-- Injetado dinamicamente via JS -->
+        </div>
+      </div>
+
+      <!-- Histórico de Simulados Recentes -->
+      <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="p-6 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Histórico de Simulados Concluídos</h3>
+        </div>
+        <div id="recent-tests-list"></div>
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- ABA 5: CONFIGURAÇÕES & DADOS             -->
+    <!-- ---------------------------------------- -->
+    <section id="tab-settings" class="tab-content hidden space-y-6">
+      
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+          <span>⚙️</span> Configurações
+        </h2>
+        <p class="text-sm text-slate-500">Personalize seu ambiente de estudos e configure a chave do Gemini.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        
+        <!-- Chave Gemini -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Chave de API do Google Gemini</label>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-xs text-indigo-600 hover:underline flex items-center gap-1 font-semibold">
+              Obter chave gratuita <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+          <input type="password" id="setting-api-key" placeholder="AIzaSy..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          <p class="text-xs text-slate-400">Sua chave é armazenada com segurança somente no navegador do seu dispositivo.</p>
+        </div>
+
+        <!-- Nome do Aluno -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Seu Nome / Apelido</label>
+          <input type="text" id="setting-name" placeholder="Lorena" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        </div>
+
+        <!-- Sons e Efeitos -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <div>
+            <div class="text-sm font-bold text-slate-800">Efeitos Sonoros de Acerto/Erro</div>
+            <div class="text-xs text-slate-400">Toca um som suave ao responder cada questão</div>
+          </div>
+          <input type="checkbox" id="setting-sound" checked class="w-5 h-5 accent-indigo-600 cursor-pointer">
+        </div>
+
+        <!-- Botão Salvar -->
+        <div class="pt-2">
+          <button onclick="saveSettingsForm()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors">
+            Salvar Alterações
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Backup e Sincronização -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Backup e Transferência de Dados</h3>
+        <p class="text-xs text-slate-500">
+          Baixe um arquivo com todas as suas estatísticas, histórico de simulados e questões do caderno de erros para salvar no computador ou transferir para outro celular.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="downloadBackup()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i> Baixar Backup (.json)
+          </button>
+          
+          <label class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> Restaurar Backup
+            <input type="file" accept=".json" onchange="uploadBackupFile(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL DE RESULTADO DO SIMULADO             -->
+  <!-- ========================================== -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center space-y-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+      
+      <div class="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto text-4xl shadow-inner">
+        🎉
+      </div>
+
+      <div class="space-y-1">
+        <h3 class="text-2xl font-extrabold text-slate-900 tracking-tight">Simulado Concluído!</h3>
+        <p id="modal-result-feedback" class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed"></p>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100 space-y-1">
+        <div id="modal-result-score" class="text-4xl font-extrabold text-indigo-600">0%</div>
+        <div id="modal-result-stats" class="text-xs text-slate-500 font-medium">0 de 0 questões acertadas</div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="btn-close-result-modal" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-100 transition-colors">
+          Ver Meu Painel de Evolução 📈
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL DE CONFIGURAÇÃO DE CHAVE API         -->
+  <!-- ========================================== -->
+  <div id="api-key-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl">
+      
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center">
+          <i data-lucide="key" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Ativar Gerador com IA</h3>
+          <p class="text-xs text-slate-500">Necessário adicionar uma chave gratuita do Gemini</p>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-600 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <p><strong>Como pegar sua chave grátis:</strong></p>
+        <ol class="list-decimal list-inside space-y-1 text-slate-500">
+          <li>Acesse o <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-indigo-600 underline font-semibold">Google AI Studio</a> com sua conta Google.</li>
+          <li>Clique no botão azul <strong>"Get API key"</strong>.</li>
+          <li>Copie a chave e cole no campo abaixo:</li>
+        </ol>
+      </div>
+
+      <input type="password" id="modal-api-key-input" placeholder="Cole sua chave AIzaSy..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeApiKeyModal()" class="px-4 py-2 text-slate-500 hover:text-slate-800 text-xs font-semibold">Cancelar</button>
+        <button onclick="saveApiKeyFromModal()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md transition-colors">
+          Salvar Chave
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts do Aplicativo -->
+  <script src="js/questions-bank.js"></script>
+  <script src="js/gemini-service.js"></script>
+  <script src="js/storage-service.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
